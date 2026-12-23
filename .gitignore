@@ -1,0 +1,4 @@
+node_modules/
+public/
+data/status.json
+sources/iptv-org.json

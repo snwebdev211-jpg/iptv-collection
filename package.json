@@ -1,0 +1,17 @@
+{
+  "name": "iptv-collection",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "import": "tsx src/import.ts",
+    "check": "tsx src/check.ts",
+    "build": "tsx src/build.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

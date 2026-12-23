@@ -1,0 +1,219 @@
+<!doctype html>
+<meta charset="utf-8"><title>SNWD IPTV</title><meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Noto+Sans+Tamil&display=swap">
+<style>
+body{margin:0;overflow:hidden;color:#fff;font:22px Barlow,"Noto Sans Tamil",sans-serif;background:#000}
+#s{position:absolute;width:1280px;height:720px;transform-origin:0 0;overflow:hidden}
+div{box-sizing:border-box}.bg{background:#0c1b2a}
+#main,#tv{position:absolute;top:0;left:0;width:1280px;height:720px}#tv{display:none}
+#brand{position:absolute;left:50px;top:30px;font-size:34px;font-weight:700;border-bottom:4px solid #f4b41a}
+#date{position:absolute;right:50px;top:40px;color:#9db1c5}
+#cats{position:absolute;left:450px;top:96px;width:380px;text-align:center;color:#9db1c5;cursor:pointer}
+.r{height:44px;line-height:44px;margin-bottom:4px;padding:0 16px;text-align:left;text-transform:capitalize;white-space:nowrap;overflow:hidden;background:#16304a;color:#fff;cursor:pointer}
+.on{background:#fff;color:#0c1b2a;font-weight:600;box-shadow:inset 6px 0 #f4b41a}
+.t{position:absolute;top:440px;width:340px;height:200px;background:#16304a;text-align:center;font-size:32px;font-weight:600;cursor:pointer;padding-top:36px}
+.t svg{display:block;margin:0 auto 16px;width:72px;height:72px;fill:none;stroke:#9db1c5;stroke-width:1.5}
+.t.c{background:#1f4466;border-bottom:6px solid #f4b41a}.t.c svg{stroke:#fff}
+#w{position:absolute;left:930px;top:110px;width:300px;color:#9db1c5;line-height:30px;white-space:pre-line}
+#head{position:absolute;left:40px;top:34px;font-size:30px;font-weight:700;text-transform:capitalize}
+#list{position:absolute;left:40px;top:90px;width:510px}
+#pv{position:absolute;left:590px;top:90px;width:640px;height:360px;box-shadow:0 0 0 3000px #0c1b2a}
+#now,#bar{position:absolute;left:590px;width:640px;z-index:2}#now{top:468px;font-size:28px}#bar{top:540px}
+button{font:inherit;color:#fff;background:#16304a;border:0;padding:10px 18px;margin:0 8px 8px 0;cursor:pointer}
+#help,#by{position:absolute;bottom:16px;z-index:2;font-size:17px;color:#9db1c5}#help{left:40px}#by{right:40px}
+video{position:absolute;left:590px;top:90px;width:640px;height:360px;background:#000;display:none;z-index:1}
+.full #tv>*,.full #by{display:none}.full #tv #pv{display:block;box-shadow:none;left:0;top:0;width:1280px;height:720px}
+.full video{left:0;top:0;width:1280px;height:720px}
+</style>
+<div id="s">
+<div id="main" class="bg"><div id="brand">SNWD IPTV</div><div id="date"></div><div id="cats"></div><div id="tiles"></div><div id="w"></div></div>
+<div id="tv"><div id="pv"></div><div id="head"></div><div id="list"></div><div id="now"></div>
+<div id="bar"><button onclick="back()">Back</button><button onclick="step(-11)">Previous page</button><button onclick="step(11)">Next page</button><button onclick="favorite()">Favorite</button><button onclick="if(playing)setFull(true)">Full screen</button></div>
+<div id="help">OK to preview, OK again for full screen. Yellow or F3 saves a favorite.</div></div>
+<video id="v" autoplay playsinline></video>
+<div id="by">By Santhos.N</div>
+</div>
+<script>
+// ES5 only: older MAG browsers
+var stb = window.gSTB, v = el('v'), hls;
+function svg(d) { return '<svg viewBox="0 0 24 24"><path d="' + d + '"/></svg>'; }
+var tiles = [
+  { name: 'Countries', icon: svg('M12 2a10 10 0 1 0 .1 0M2 12h20M12 2c-7 7-7 13 0 20M12 2c7 7 7 13 0 20'), items: [] },
+  { name: 'Tamil', icon: '<svg viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-size="20" style="fill:#f4b41a;stroke:none">த</text></svg>', items: [] },
+  { name: 'Live TV', icon: svg('M3 7h18v13H3zM8 3l4 4 4-4'), items: [] },
+  { name: 'Favorites', icon: svg('M12 3l3 6 6 1-4.500 4.500 1 6.500-5.500-3-5.500 3 1-6.500L3 10l6-1z'), items: [] }
+];
+var base = location.pathname.indexOf('/mag') > -1 ? '../' : '';
+var t = 2, sel = [0, 0, 0, 0], mode = 'main', chans = [], pos = 0, playing = '', digits = '', timer;
+function el(id) { return document.getElementById(id); }
+function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+function save(k, x) { try { localStorage.setItem(k, JSON.stringify(x)); } catch (e) {} }
+var favs = load('favs', []);
+function get(url, done, bad) {
+  var x = new XMLHttpRequest();
+  x.open('GET', url);
+  x.onload = function () { if (x.status === 200) done(x.responseText); else if (bad) bad(); };
+  x.onerror = bad || null;
+  x.send();
+}
+function add(parent, cls, text, click) {
+  var d = document.createElement('div');
+  d.className = cls; d.textContent = text; d.onclick = click || null;
+  parent.appendChild(d); return d;
+}
+function wrap(i, n) { return ((i % n) + n) % n; }
+function drawMain() {
+  var c = el('cats'), box = el('tiles'), items = tiles[t].items, n = items.length, i;
+  c.innerHTML = ''; box.innerHTML = '';
+  add(c, '', '▲', function () { move(-1); }).style.height = '22px';
+  for (i = 0; i < Math.min(5, n); i++) (function (k) {
+    add(c, 'r' + (k === sel[t] ? ' on' : ''), items[k].name, function () { sel[t] = k; enter(); });
+  })(n < 5 ? i : wrap(sel[t] + i - 2, n));
+  add(c, '', '▼', function () { move(1); });
+  [-1, 0, 1].forEach(function (o) {
+    var tile = tiles[wrap(t + o, 4)];
+    var d = add(box, 't' + (o ? '' : ' c'), '', function () { t = wrap(t + o, 4); drawMain(); });
+    d.style.left = (470 + o * 390) + 'px';
+    var art = document.createElement('i');
+    art.innerHTML = tile.icon;
+    d.appendChild(art); d.appendChild(document.createTextNode(tile.name));
+  });
+}
+function move(step) { var n = tiles[t].items.length; if (!n) return; sel[t] = wrap(sel[t] + step, n); drawMain(); }
+function parse(text) {
+  var out = [], name = '', web = false;
+  text.split('\n').forEach(function (line) {
+    if (line.indexOf('#EXTINF') === 0) { name = line.slice(line.lastIndexOf('",') + 2); web = line.indexOf(' web="1"') > -1; }
+    else if (line && line.charAt(0) !== '#') out.push({ name: name, url: line, web: web });
+  });
+  return out;
+}
+function enter() {
+  var item = tiles[t].items[sel[t]];
+  if (!item) return;
+  mode = 'list'; el('main').style.display = 'none'; el('tv').style.display = 'block';
+  el('head').textContent = item.name; el('now').textContent = '';
+  chans = []; pos = 0; el('list').textContent = 'Loading…';
+  if (!item.path) return fill(item.list());
+  get(base + item.path, function (x) { if (mode === 'list') fill(parse(x)); }, function () { el('list').textContent = 'Could not load. Press Back.'; });
+}
+function fill(list) {
+  chans = stb ? list : list.filter(function (c) { return c.web; });
+  list = chans;
+  var last = load('last', {}).url;
+  list.forEach(function (c, i) { if (c.url === last) pos = i; });
+  drawList();
+}
+function isFav(c) { return favs.some(function (f) { return f.url === c.url; }); }
+function drawList() {
+  var box = el('list'), start = pos - pos % 11;
+  box.innerHTML = chans.length ? '' : 'No playable channels here.';
+  chans.slice(start, start + 11).forEach(function (c, i) {
+    var k = start + i;
+    add(box, 'r' + (k === pos ? ' on' : ''), (k + 1) + '. ' + (isFav(c) ? '★ ' : '') + c.name, function () { pos = k; ok(); });
+  });
+}
+function setFull(on) {
+  mode = on ? 'full' : 'list';
+  el('s').className = on ? 'full' : '';
+  if (stb) stb.SetPIG(on ? 1 : 0, on ? 256 : 128, on ? 0 : 590, on ? 0 : 90);
+}
+function play(c) {
+  playing = c.url; save('last', c);
+  el('now').textContent = c.name;
+  if (stb) { stb.Play('auto ' + c.url); return; }
+  if (hls) hls.destroy();
+  hls = null; v.style.display = 'block';
+  if (window.Hls && Hls.isSupported() && c.url.indexOf('.m3u8') > -1) {
+    hls = new Hls(); hls.on(Hls.Events.ERROR, function (e, d) { if (d.fatal) unavailable(); });
+    hls.loadSource(c.url); hls.attachMedia(v);
+  } else v.src = c.url;
+}
+function unavailable() { el('now').textContent = 'Channel unavailable. Try the next one.'; }
+v.onerror = unavailable;
+v.onclick = function () { setFull(mode !== 'full'); };
+function stop() {
+  playing = '';
+  if (stb) return stb.Stop();
+  if (hls) hls.destroy();
+  hls = null; v.removeAttribute('src'); v.load(); v.style.display = 'none';
+}
+function ok() {
+  var c = chans[pos];
+  if (!c) return;
+  if (mode === 'full') return setFull(false);
+  if (playing === c.url) return setFull(true);
+  drawList(); setFull(false); play(c);
+}
+function back() {
+  if (mode === 'full') return setFull(false);
+  if (mode === 'list') { stop(); mode = 'main'; el('tv').style.display = 'none'; el('main').style.display = 'block'; drawMain(); }
+}
+function step(n) { if (chans.length) { pos = wrap(pos + n, chans.length); drawList(); } }
+function number(d) {
+  digits += d; el('head').textContent = 'Channel ' + digits;
+  clearTimeout(timer);
+  timer = setTimeout(function () {
+    var n = Number(digits) - 1; digits = '';
+    if (chans[n]) { pos = n; drawList(); play(chans[n]); }
+  }, 1500);
+}
+function favorite() {
+  var c = chans[pos];
+  if (!c) return;
+  if (isFav(c)) favs = favs.filter(function (f) { return f.url !== c.url; }); else favs.push(c);
+  save('favs', favs); drawList();
+}
+document.onkeydown = function (e) {
+  var k = e.keyCode;
+  if ([8, 9, 13, 27, 33, 34, 37, 38, 39, 40, 114].indexOf(k) > -1) e.preventDefault();
+  if (k === 8 || k === 27) return back();
+  if (mode === 'main') {
+    if (k === 37 || k === 39) { t = wrap(t + (k === 37 ? -1 : 1), 4); drawMain(); }
+    else if (k === 38 || k === 40) move(k === 38 ? -1 : 1);
+    else if (k === 13) enter();
+    return;
+  }
+  if (k === 13) return ok();
+  if (k === 9 || (mode === 'full' && (k === 38 || k === 40 || k === 33 || k === 34))) {
+    step(k === 38 || k === 33 || (k === 9 && !e.shiftKey) ? 1 : -1);
+    if (chans[pos]) play(chans[pos]);
+  }
+  else if (mode === 'full') return;
+  else if (k === 38 || k === 40) step(k === 38 ? -1 : 1);
+  else if (k === 37 || k === 33) step(-11);
+  else if (k === 39 || k === 34) step(11);
+  else if (k === 114) favorite();
+  else if (k >= 48 && k <= 57) number(k - 48);
+};
+function fit() {
+  var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  el('s').style.transform = el('s').style.webkitTransform = 'scale(' + s + ')';
+}
+function clock() { el('date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase() + '  ' + new Date().toTimeString().slice(0, 5); }
+function weather() {
+  var q = location.search, lat = (q.match(/lat=(-?[\d.]+)/) || [0, 43.65])[1], lon = (q.match(/lon=(-?[\d.]+)/) || [0, -79.38])[1];
+  get('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&wind_speed_unit=ms&current=temperature_2m,apparent_temperature,surface_pressure,wind_speed_10m,relative_humidity_2m', function (x) {
+    var c = JSON.parse(x).current;
+    el('w').textContent = Math.round(c.temperature_2m) + '° C\nComfort: ' + Math.round(c.apparent_temperature) + '° C\nPressure: ' + Math.round(c.surface_pressure * 0.750062) + ' mm Hg\nWind: ' + Math.round(c.wind_speed_10m) + ' m/s\nHumidity: ' + c.relative_humidity_2m + '%\nOpen-Meteo';
+  }, function () { el('w').textContent = 'Weather unavailable'; });
+}
+if (stb) {
+  stb.InitPlayer(); document.body.style.background = 'transparent';
+  window.stbEvent = { onEvent: function (code) { if (+code === 5) unavailable(); }, event: 0 };
+} else {
+  var sc = document.createElement('script');
+  sc.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js';
+  document.head.appendChild(sc);
+}
+window.onresize = fit; fit(); clock(); setInterval(clock, 30000); weather(); setInterval(weather, 900000);
+tiles[3].items = [{ name: 'Favorite channels', list: function () { return favs.slice(); } }, { name: 'Last watched', list: function () { var c = load('last', null); return c ? [c] : []; } }];
+drawMain();
+get(base + 'menu.json', function (x) {
+  var m = JSON.parse(x);
+  m.all.name = 'All channels';
+  tiles[0].items = m.countries; tiles[1].items = m.tamil;
+  tiles[2].items = [m.all].concat(m.categories.filter(function (c) { return c.name !== 'tamil'; }));
+  drawMain();
+});
+</script>
