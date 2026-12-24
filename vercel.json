@@ -1,1 +1,1 @@
-{ "buildCommand": "npm run import && npm run check && npm run build && sh web/skin.sh", "outputDirectory": "public", "trailingSlash": true }
+{ "buildCommand": "npm run import && npm run check && npm run build && sh web/home.sh", "outputDirectory": "public", "trailingSlash": true }
