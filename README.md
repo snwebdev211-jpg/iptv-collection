@@ -1,106 +1,117 @@
 # SNWD IPTV
 
-**SNWD IPTV** is a community-oriented live-TV playlist and player project by **Santhos.N**. It collects publicly listed IPTV stream information, checks stream availability, and builds downloadable M3U playlists plus a web/MAG-style TV interface.
+**SNWD IPTV** is a live-TV playlist and player project by **Santhos.N**. It imports publicly listed IPTV metadata, checks stream availability, and builds M3U playlists together with a browser-based TV interface and a MAG-style portal.
 
-- **Website:** https://snwebdev211-jpg.github.io/iptv-collection/
-- **Playlists index:** https://snwebdev211-jpg.github.io/iptv-collection/playlists.html
-- **MAG-style portal:** https://snwebdev211-jpg.github.io/iptv-collection/mag/
-- **All channels (M3U):** https://snwebdev211-jpg.github.io/iptv-collection/index.m3u
-- **Tamil channels (M3U):** https://snwebdev211-jpg.github.io/iptv-collection/categories/tamil.m3u
-- **Generated menu data:** https://snwebdev211-jpg.github.io/iptv-collection/menu.json
-- **GitHub repository:** https://github.com/snwebdev211-jpg/iptv-collection
-- **GitHub Actions builds:** https://github.com/snwebdev211-jpg/iptv-collection/actions
-
-> Stream availability and playlist contents can change whenever the source data is refreshed. A successful build does not guarantee that every channel will play on every device or in every country.
-
-## Quick links
+## Live links
 
 | Resource | Link |
 |---|---|
-| Main player website | [Open SNWD IPTV](https://snwebdev211-jpg.github.io/iptv-collection/) |
-| MAG portal | [Open MAG portal](https://snwebdev211-jpg.github.io/iptv-collection/mag/) |
-| Playlist directory | [Browse all playlists](https://snwebdev211-jpg.github.io/iptv-collection/playlists.html) |
-| Complete M3U playlist | [index.m3u](https://snwebdev211-jpg.github.io/iptv-collection/index.m3u) |
-| Tamil M3U playlist | [tamil.m3u](https://snwebdev211-jpg.github.io/iptv-collection/categories/tamil.m3u) |
-| Repository source code | [GitHub](https://github.com/snwebdev211-jpg/iptv-collection) |
-| Build and deployment status | [GitHub Actions](https://github.com/snwebdev211-jpg/iptv-collection/actions) |
+| Main website | [Open SNWD IPTV](https://snwebdev211-jpg.github.io/iptv-collection/) |
+| MAG-style portal | [Open the MAG portal](https://snwebdev211-jpg.github.io/iptv-collection/mag/) |
+| Generated playlist directory | [Browse playlists](https://snwebdev211-jpg.github.io/iptv-collection/playlists.html) |
+| All channels (M3U) | [Open index.m3u](https://snwebdev211-jpg.github.io/iptv-collection/index.m3u) |
+| Tamil channels (M3U) | [Open tamil.m3u](https://snwebdev211-jpg.github.io/iptv-collection/categories/tamil.m3u) |
+| Generated menu data | [Open menu.json](https://snwebdev211-jpg.github.io/iptv-collection/menu.json) |
+| GitHub repository | [View source code](https://github.com/snwebdev211-jpg/iptv-collection) |
+| Build and deployment history | [GitHub Actions](https://github.com/snwebdev211-jpg/iptv-collection/actions) |
 
-## Using the playlists
+A Vercel configuration is also included in the repository. If a Vercel deployment is configured for this project, its site URL is https://iptv-collection.vercel.app/.
+
+> Playlist contents and stream availability can change during refreshes. A successful build does not guarantee that every stream will play on every device, network, or region.
+
+## What is included
+
+- A web-based TV interface with Tamil, Live TV, Countries, and Favorites sections.
+- M3U playlists for all generated channels, countries, and categories.
+- A separate Tamil playlist and Tamil category playlists.
+- A MAG-style portal route at `/mag/` with STB integration hooks.
+- A stream checker that records online, restricted, and offline results.
+- Automated GitHub Pages publishing and scheduled refreshes.
+
+The home screen includes a date/time display and a weather panel powered by [Open-Meteo](https://open-meteo.com/). The interface supports favourites and last-watched channels using browser/device local storage, and provides keyboard/remote navigation. The player uses [hls.js](https://github.com/video-dev/hls.js) for supported browser HLS playback.
+
+## Use the playlists
 
 ### VLC Media Player
 
-1. Copy the M3U playlist link you want from the links above.
+1. Copy one of the M3U links from the table above.
 2. Open VLC.
 3. Select **Media → Open Network Stream**.
-4. Paste the playlist URL and select **Play**.
+4. Paste the URL and choose **Play**.
 
 You can also download an M3U file and open it directly in a compatible player.
 
-### Other IPTV players
+### Other IPTV applications
 
-In an IPTV application that supports remote M3U playlists, add the playlist URL as an **M3U playlist / playlist URL**. The exact menu names depend on the application.
+In an IPTV app that supports remote M3U playlists, add the desired URL as an **M3U playlist** or **playlist URL**. Menu wording varies by app.
 
-- Use the complete M3U URL for the full generated channel list.
-- Use the Tamil M3U URL for the Tamil-category list.
-- Some players may not support every stream format, request header, codec, or broadcaster restriction.
+- Use the all-channels playlist for the complete generated list.
+- Use the Tamil playlist for channels classified under the Tamil category.
+- Country and category playlists are generated dynamically from the imported channel metadata.
 
-### MAG-compatible devices
+Some applications may not support every stream format, codec, HTTP header, or provider restriction.
 
-The portal URL to try in a MAG device's portal settings is:
+### MAG-style portal
+
+Use this portal address in a compatible device or portal field:
 
 ```
 https://snwebdev211-jpg.github.io/iptv-collection/mag/
 ```
 
-The interface includes channel categories, a Tamil section, live-TV listings, favourites, last-watched channels, and remote-control keyboard navigation. The app contains MAG/STB integration hooks, but it has **not been confirmed on a physical MAG box**. Compatibility can vary by device firmware and middleware.
+The project includes MAG/STB integration hooks, but it has **not been confirmed on a physical MAG box**. Compatibility depends on the device, firmware, and middleware.
 
-## What the project does
+## How it works
 
-The automated pipeline is:
+The automated build follows this sequence:
 
-1. **Import:** downloads public channel, stream, logo, blocklist, and feed metadata from the iptv-org public API.
-2. **Filter and normalize:** keeps streams associated with known channels, excludes entries marked adult or closed by the source metadata, applies the imported channel blocklist, validates URLs, and normalizes channel metadata.
-3. **Check:** probes streams and records whether they are online, restricted, or offline.
-4. **Build:** generates M3U playlists, country/category playlists, Tamil playlists, and menu data.
-5. **Publish:** deploys the generated website to GitHub Pages.
+1. **Import:** downloads stream, channel, logo, blocklist, and feed metadata from the public [iptv-org API](https://iptv-org.github.io/).
+2. **Filter and normalize:** retains streams associated with known channel metadata, excludes source entries marked adult or closed, applies the source blocklist, and validates stream URLs.
+3. **Check:** probes each stream and records whether it is online, restricted, or offline.
+4. **Build:** generates M3U playlists, country/category files, Tamil playlists, menu data, and the player pages in `public/`.
+5. **Home-screen assets:** `web/home.sh` copies the logo and `web/home.js` into the generated output.
+6. **Publish:** GitHub Actions uploads the generated `public/` directory and deploys it to GitHub Pages.
 
-The web player uses the generated menu and playlists. In an ordinary web browser it filters the channel list to streams marked as browser-playable by the checker; a MAG/STB environment uses the device playback integration instead. Browser playback is therefore expected to show fewer channels than a dedicated IPTV application such as VLC.
+The web interface filters the channel list to streams marked as browser-playable by the checker. A MAG/STB environment uses the device playback integration instead. Therefore, a dedicated IPTV player such as VLC may show more playable channels than a normal browser.
 
-## Playlist links and URL patterns
+## Playlist paths
 
-The following paths are generated during each successful build:
+The following files are generated during a successful build:
 
-| Playlist | Published path |
+| Playlist type | Path |
 |---|---|
 | All channels | `index.m3u` |
-| Country playlists | `countries/{country-code}.m3u` |
-| Category playlists | `categories/{category}.m3u` |
+| Country playlist | `countries/{country-code}.m3u` |
+| Category playlist | `categories/{category}.m3u` |
 | All Tamil channels | `categories/tamil.m3u` |
-| Tamil category playlists | `tamil/{category}.m3u` |
+| Tamil category playlist | `tamil/{category}.m3u` |
+| Player menu data | `menu.json` |
+| Playlist directory page | `playlists.html` |
 
-Country and category files are generated from the channel metadata available at build time. Not every possible country or category has a playlist. The [playlists index](https://snwebdev211-jpg.github.io/iptv-collection/playlists.html) lists the files produced by the latest build.
+Country and category playlist names depend on the metadata returned by the import. Not every possible country or category is guaranteed to have a file. See the [generated playlists page](https://snwebdev211-jpg.github.io/iptv-collection/playlists.html) for the current list.
 
 ## Automatic updates
 
-GitHub Actions builds and deploys the project:
+The GitHub Actions workflow is named **Build and publish**.
 
-- **On every push** to the `main` branch.
-- **Daily** at 07:17 UTC.
-- **Manually** through the GitHub Actions workflow-dispatch control.
+It runs:
+- On every push to the `main` branch.
+- Daily at **07:17 UTC**.
+- Manually when **Run workflow** is selected in GitHub Actions.
 
-The workflow runs the tests, imports current source data, checks streams, generates the site, and deploys the `public/` output to GitHub Pages.
+The workflow installs dependencies, runs tests, imports source data, checks streams, builds the site, runs `web/home.sh`, and deploys the generated `public/` directory.
 
-Check the [Actions page](https://github.com/snwebdev211-jpg/iptv-collection/actions) for the latest run and its logs. A scheduled run can take several minutes because it checks many streams.
+Check [GitHub Actions](https://github.com/snwebdev211-jpg/iptv-collection/actions) for the latest build status and logs. The stream-checking step can take several minutes.
 
-## Run it locally
+## Run locally
 
 ### Requirements
 
 - Node.js **22**
 - npm
-- Git (to clone the repository)
+- Git
 
-### Setup
+### Install
 
 ```bash
 git clone https://github.com/snwebdev211-jpg/iptv-collection.git
@@ -108,18 +119,18 @@ cd iptv-collection
 npm ci
 ```
 
-### Commands
+### Available commands
 
 ```bash
-npm test          # run the automated tests
+npm test          # run automated tests
 npm run typecheck # run the TypeScript type check
-npm run import    # import current iptv-org source data
+npm run import    # import current iptv-org data
 npm run check     # check stream availability
 npm run build     # generate playlists and website files in public/
-sh web/skin.sh    # add the web skin, scripts, and logo to public/
+sh web/home.sh    # copy the logo and home-screen script into public/
 ```
 
-To reproduce the main build sequence locally:
+To run the complete build locally:
 
 ```bash
 npm ci
@@ -127,25 +138,27 @@ npm test
 npm run import
 npm run check
 npm run build
-sh web/skin.sh
+sh web/home.sh
 ```
 
-Then serve the generated `public/` directory with a local static web server. The project does not define a dedicated local preview command.
+After building, serve the generated `public/` directory using a local static web server. The repository does not define a dedicated preview command.
 
-## Adding a channel
+## Add a channel
 
-Additional entries can be maintained in `sources/manual.json`. It is a JSON array. Each channel entry can contain:
+Add manually maintained channel entries to `sources/manual.json`. It must be a JSON array. Supported fields include:
 
-- `name`: channel display name
-- `url`: stream URL (HTTP or HTTPS)
-- `country`: two-letter country code, such as `ca`
-- `categories`: array of category names
-- `id`: optional channel identifier
-- `logo`: optional logo URL
-- `referrer`: optional HTTP referrer required by the stream
-- `userAgent`: optional user-agent value required by the stream
+| Field | Purpose |
+|---|---|
+| `name` | Channel display name |
+| `url` | HTTP or HTTPS stream URL |
+| `country` | Two-letter country code, such as `ca` |
+| `categories` | Array of category names |
+| `id` | Optional channel identifier |
+| `logo` | Optional logo URL |
+| `referrer` | Optional HTTP referrer required by a stream |
+| `userAgent` | Optional user-agent value required by a stream |
 
-Example format:
+Example:
 
 ```json
 [
@@ -159,24 +172,20 @@ Example format:
 ]
 ```
 
-Use real stream URLs only when you have permission to use and redistribute them. Do not add credentials, private playlist links, or streams obtained by bypassing a subscription.
+Only add streams that you are authorized to use and redistribute. Do not add private credentials, paid subscription URLs, or streams that bypass access controls.
 
-## Blocking a channel or stream
+## Block a channel or stream
 
-To exclude a channel, edit the root-level `blocklist.json` file. Add its exact channel ID to the `channels` array, or its exact stream URL to the `urls` array.
+Edit the root-level `blocklist.json` file. Add the exact channel ID to `channels`, or the exact stream URL to `urls`.
 
 ```json
 {
-  "channels": [
-    "ExampleChannel.ca"
-  ],
-  "urls": [
-    "https://example.com/stream.m3u8"
-  ]
+  "channels": ["ExampleChannel.ca"],
+  "urls": ["https://example.com/stream.m3u8"]
 }
 ```
 
-The blocklist is applied when channels are loaded for the build. Commit the change to `main` to trigger a new deployment.
+The blocklist is applied when channels are loaded for the build. Commit the change to `main` to trigger a new build and deployment.
 
 ## Project structure
 
@@ -186,65 +195,64 @@ The blocklist is applied when channels are loaded for the build. Commit the chan
 │   └── workflows/
 │       └── update.yml       # automated build and GitHub Pages deployment
 ├── sources/
-│   ├── manual.json          # manually maintained channel entries
-│   └── iptv-org.json        # imported source data (generated)
+│   └── manual.json          # manually maintained channel entries
 ├── src/
-│   ├── import.ts             # imports source metadata and streams
-│   ├── check.ts              # checks stream availability
-│   ├── build.ts              # creates playlists and site output
-│   └── lib.ts                # channel loading, normalization, M3U helpers
+│   ├── import.ts            # import channel and stream metadata
+│   ├── check.ts             # probe stream availability
+│   ├── build.ts             # generate playlists and public site
+│   └── lib.ts               # channel loading, normalization, M3U helpers
 ├── web/
-│   ├── app.html              # web player and MAG-style interface
-│   ├── skin.css              # visual styling
-│   ├── skin.js               # interface scripts
-│   ├── keys.js               # keyboard / remote key handling
-│   ├── skin.sh               # copies web assets into public/
-│   └── logo.*                # project logo assets
-├── test/                     # automated tests
-├── blocklist.json            # excluded channel IDs and stream URLs
-├── package.json              # scripts and dependencies
+│   ├── app.html             # player and main TV interface
+│   ├── home.js              # home-screen layout and weather panel
+│   ├── home.sh              # copy home-screen assets into public/
+│   ├── logo.png             # project logo
+│   └── logo.svg             # fallback logo
+├── test/                    # automated tests
+├── blocklist.json           # excluded channel IDs and stream URLs
+├── package.json             # npm scripts and dependencies
 ├── package-lock.json
-└── tsconfig.json
+├── tsconfig.json
+└── vercel.json              # optional Vercel build configuration
 ```
 
-The `public/` directory is generated by the build and is not committed as source. The workflow publishes that generated directory as the GitHub Pages artifact.
+The `public/` directory is generated during the build and is not maintained as source. GitHub Pages publishes this generated directory as a workflow artifact.
 
 ## Troubleshooting
 
-- **A channel does not play:** the stream may be offline, geo-restricted, removed by its provider, or incompatible with the player.
-- **A playlist works in VLC but not in a browser:** browsers have stricter cross-origin, codec, and streaming-format requirements. The web interface intentionally lists streams that the checker identifies as browser-playable.
-- **A channel is missing:** check whether its source metadata is available, whether it passed the stream check, and whether its ID or URL is in `blocklist.json`.
-- **The website has not updated:** open the [Actions page](https://github.com/snwebdev211-jpg/iptv-collection/actions) and inspect the latest workflow run. A failed workflow does not publish a new successful build.
-- **A playlist URL returns an error:** check the latest deployment and confirm the requested country/category playlist exists in the generated [playlist index](https://snwebdev211-jpg.github.io/iptv-collection/playlists.html).
+- **A channel will not play:** it may be offline, geo-restricted, blocked by the provider, or unsupported by the player.
+- **A channel works in VLC but not in a browser:** browser playback has additional codec, cross-origin, and format requirements. The web interface only lists streams identified as browser-playable.
+- **A channel is missing:** check the latest import metadata, the stream-check result, and whether the channel ID or URL appears in `blocklist.json`.
+- **The site did not update:** inspect the latest [GitHub Actions run](https://github.com/snwebdev211-jpg/iptv-collection/actions). A failed run does not publish a new successful build.
+- **A playlist URL is unavailable:** confirm that the latest workflow completed and that the requested category or country playlist was generated.
 
-## Content, copyright, and takedowns
+## Copyright, content, and takedowns
 
-SNWD IPTV is a playlist-generation and playback-interface project. It does not grant rights to any television channel, programme, logo, or stream.
+SNWD IPTV is a playlist-generation and playback-interface project. It does not grant rights to any channel, programme, logo, or stream.
 
-- Only add or redistribute streams that the broadcaster or rights holder makes publicly available **and that you are authorized to use**.
+- Only use streams that the broadcaster or rights holder makes publicly available **and that you are authorized to use and redistribute**.
 - Do not include paid-service restreams, leaked logins, private subscription links, or streams that bypass access controls.
-- Imported third-party stream URLs are not individually verified for copyright ownership or redistribution permission.
+- Imported third-party links are not individually verified for copyright ownership or redistribution permission.
 - A stream being publicly reachable does not automatically mean it is licensed for redistribution.
-- Remove content promptly when a rights holder or authorized representative makes a valid removal request. Use the blocklist instructions above and rebuild the site.
+- Remove content promptly when a rights holder or authorized representative makes a valid removal request. Add the channel ID or URL to `blocklist.json` and rebuild the site.
 - Channel names, trademarks, and logos belong to their respective owners.
 
-Users are responsible for ensuring that their use and distribution of any playlist complies with applicable laws and the rights of content owners.
+Users are responsible for ensuring that their use and distribution of playlists complies with applicable laws and content owners' rights.
 
 ## Credits
 
 - **Project:** SNWD IPTV
 - **Creator:** Santhos.N
-- **Stream and channel metadata source:** [iptv-org](https://github.com/iptv-org)
-- **Stream player support:** [hls.js](https://github.com/video-dev/hls.js)
-- **Weather data in the interface:** [Open-Meteo](https://open-meteo.com/)
+- **Channel and stream metadata:** [iptv-org](https://github.com/iptv-org)
+- **Browser HLS playback:** [hls.js](https://github.com/video-dev/hls.js)
+- **Weather data:** [Open-Meteo](https://open-meteo.com/)
 
-## Project links
+## More project links
 
-- [SNWD IPTV — Live website](https://snwebdev211-jpg.github.io/iptv-collection/)
-- [SNWD IPTV — MAG portal](https://snwebdev211-jpg.github.io/iptv-collection/mag/)
-- [SNWD IPTV — Playlists](https://snwebdev211-jpg.github.io/iptv-collection/playlists.html)
-- [SNWD IPTV — GitHub repository](https://github.com/snwebdev211-jpg/iptv-collection)
-- [SNWD IPTV — Actions / build history](https://github.com/snwebdev211-jpg/iptv-collection/actions)
+- [Live website](https://snwebdev211-jpg.github.io/iptv-collection/)
+- [MAG-style portal](https://snwebdev211-jpg.github.io/iptv-collection/mag/)
+- [Playlist directory](https://snwebdev211-jpg.github.io/iptv-collection/playlists.html)
+- [GitHub source repository](https://github.com/snwebdev211-jpg/iptv-collection)
+- [Build history and logs](https://github.com/snwebdev211-jpg/iptv-collection/actions)
 
 ---
 

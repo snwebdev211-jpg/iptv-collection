@@ -18,7 +18,7 @@ jobs:
       - run: npm run import
       - run: npm run check
       - run: npm run build
-      - run: sh web/skin.sh
+      - run: sh web/home.sh
       - uses: actions/upload-pages-artifact@v3
         with: { path: public }
       - uses: actions/deploy-pages@v4
