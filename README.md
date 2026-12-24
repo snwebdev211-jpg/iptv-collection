@@ -6,16 +6,16 @@
 
 | Resource | Link |
 |---|---|
-| Main website | [Open SNWD IPTV](https://snwebdev211-jpg.github.io/iptv-collection/) |
-| MAG-style portal | [Open the MAG portal](https://snwebdev211-jpg.github.io/iptv-collection/mag/) |
-| Generated playlist directory | [Browse playlists](https://snwebdev211-jpg.github.io/iptv-collection/playlists.html) |
-| All channels (M3U) | [Open index.m3u](https://snwebdev211-jpg.github.io/iptv-collection/index.m3u) |
-| Tamil channels (M3U) | [Open tamil.m3u](https://snwebdev211-jpg.github.io/iptv-collection/categories/tamil.m3u) |
-| Generated menu data | [Open menu.json](https://snwebdev211-jpg.github.io/iptv-collection/menu.json) |
+| Main website | [Open SNWD IPTV](https://iptv-collection.vercel.app/) |
+| MAG-style portal | [Open the MAG portal](https://iptv-collection.vercel.app/mag/) |
+| Generated playlist directory | [Browse playlists](https://iptv-collection.vercel.app/playlists.html) |
+| All channels (M3U) | [Open index.m3u](https://iptv-collection.vercel.app/index.m3u) |
+| Tamil channels (M3U) | [Open tamil.m3u](https://iptv-collection.vercel.app/categories/tamil.m3u) |
+| Generated menu data | [Open menu.json](https://iptv-collection.vercel.app/menu.json) |
 | GitHub repository | [View source code](https://github.com/snwebdev211-jpg/iptv-collection) |
 | Build and deployment history | [GitHub Actions](https://github.com/snwebdev211-jpg/iptv-collection/actions) |
 
-A Vercel configuration is also included in the repository. If a Vercel deployment is configured for this project, its site URL is https://iptv-collection.vercel.app/.
+The primary live deployment is hosted on Vercel. GitHub hosts the source repository and automation; GitHub Pages is a separate deployment and may not be the active public URL.
 
 > Playlist contents and stream availability can change during refreshes. A successful build does not guarantee that every stream will play on every device, network, or region.
 
@@ -26,7 +26,7 @@ A Vercel configuration is also included in the repository. If a Vercel deploymen
 - A separate Tamil playlist and Tamil category playlists.
 - A MAG-style portal route at `/mag/` with STB integration hooks.
 - A stream checker that records online, restricted, and offline results.
-- Automated GitHub Pages publishing and scheduled refreshes.
+- Automated builds with Vercel hosting and GitHub Actions refresh/deployment workflows.
 
 The home screen includes a date/time display and a weather panel powered by [Open-Meteo](https://open-meteo.com/). The interface supports favourites and last-watched channels using browser/device local storage, and provides keyboard/remote navigation. The player uses [hls.js](https://github.com/video-dev/hls.js) for supported browser HLS playback.
 
@@ -56,7 +56,7 @@ Some applications may not support every stream format, codec, HTTP header, or pr
 Use this portal address in a compatible device or portal field:
 
 ```
-https://snwebdev211-jpg.github.io/iptv-collection/mag/
+https://iptv-collection.vercel.app/mag/
 ```
 
 The project includes MAG/STB integration hooks, but it has **not been confirmed on a physical MAG box**. Compatibility depends on the device, firmware, and middleware.
@@ -70,7 +70,7 @@ The automated build follows this sequence:
 3. **Check:** probes each stream and records whether it is online, restricted, or offline.
 4. **Build:** generates M3U playlists, country/category files, Tamil playlists, menu data, and the player pages in `public/`.
 5. **Home-screen assets:** `web/home.sh` copies the logo and `web/home.js` into the generated output.
-6. **Publish:** GitHub Actions uploads the generated `public/` directory and deploys it to GitHub Pages.
+6. **Publish:** GitHub Actions deploys the generated `public/` directory to GitHub Pages, while the connected Vercel project can build and serve the same output.
 
 The web interface filters the channel list to streams marked as browser-playable by the checker. A MAG/STB environment uses the device playback integration instead. Therefore, a dedicated IPTV player such as VLC may show more playable channels than a normal browser.
 
@@ -88,7 +88,7 @@ The following files are generated during a successful build:
 | Player menu data | `menu.json` |
 | Playlist directory page | `playlists.html` |
 
-Country and category playlist names depend on the metadata returned by the import. Not every possible country or category is guaranteed to have a file. See the [generated playlists page](https://snwebdev211-jpg.github.io/iptv-collection/playlists.html) for the current list.
+Country and category playlist names depend on the metadata returned by the import. Not every possible country or category is guaranteed to have a file. See the [generated playlists page](https://iptv-collection.vercel.app/playlists.html) for the current list.
 
 ## Automatic updates
 
@@ -99,7 +99,7 @@ It runs:
 - Daily at **07:17 UTC**.
 - Manually when **Run workflow** is selected in GitHub Actions.
 
-The workflow installs dependencies, runs tests, imports source data, checks streams, builds the site, runs `web/home.sh`, and deploys the generated `public/` directory.
+The workflow installs dependencies, runs tests, imports source data, checks streams, builds the site, runs `web/home.sh`, and deploys the generated `public/` directory to GitHub Pages. Vercel builds use the same current `web/home.sh` asset step.
 
 Check [GitHub Actions](https://github.com/snwebdev211-jpg/iptv-collection/actions) for the latest build status and logs. The stream-checking step can take several minutes.
 
@@ -212,10 +212,10 @@ The blocklist is applied when channels are loaded for the build. Commit the chan
 ├── package.json             # npm scripts and dependencies
 ├── package-lock.json
 ├── tsconfig.json
-└── vercel.json              # optional Vercel build configuration
+└── vercel.json              # Vercel build configuration
 ```
 
-The `public/` directory is generated during the build and is not maintained as source. GitHub Pages publishes this generated directory as a workflow artifact.
+The `public/` directory is generated during the build and is not maintained as source. GitHub Actions publishes it to GitHub Pages; Vercel serves its own build of the same generated output.
 
 ## Troubleshooting
 
@@ -248,9 +248,9 @@ Users are responsible for ensuring that their use and distribution of playlists 
 
 ## More project links
 
-- [Live website](https://snwebdev211-jpg.github.io/iptv-collection/)
-- [MAG-style portal](https://snwebdev211-jpg.github.io/iptv-collection/mag/)
-- [Playlist directory](https://snwebdev211-jpg.github.io/iptv-collection/playlists.html)
+- [Live website](https://iptv-collection.vercel.app/)
+- [MAG-style portal](https://iptv-collection.vercel.app/mag/)
+- [Playlist directory](https://iptv-collection.vercel.app/playlists.html)
 - [GitHub source repository](https://github.com/snwebdev211-jpg/iptv-collection)
 - [Build history and logs](https://github.com/snwebdev211-jpg/iptv-collection/actions)
 
