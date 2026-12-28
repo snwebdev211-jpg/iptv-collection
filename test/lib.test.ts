@@ -27,3 +27,8 @@ test('probe classifies online, restricted and offline', async () => {
   assert.deepEqual([await run('/live.m3u8'), await run('/geo.m3u8'), await run('/gone.m3u8')], ['online', 'restricted', 'offline']);
   server.close();
 });
+
+test('player page closes its script, because home.sh appends another one', async () => {
+  const { readFile } = await import('node:fs/promises');
+  assert.match(await readFile('web/app.html', 'utf8'), /<\/script>\s*$/);
+});

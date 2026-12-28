@@ -69,7 +69,7 @@ The automated build follows this sequence:
 2. **Filter and normalize:** retains streams associated with known channel metadata, excludes source entries marked adult or closed, applies the source blocklist, and validates stream URLs.
 3. **Check:** probes each stream and records whether it is online, restricted, or offline.
 4. **Build:** generates M3U playlists, country/category files, Tamil playlists, menu data, and the player pages in `public/`.
-5. **Home-screen assets:** `web/home.sh` copies the logo and `web/home.js` into the generated output.
+5. **Home-screen assets:** `web/home.sh` copies the logo, fonts and `web/home.js` into the generated output.
 6. **Publish:** GitHub Actions deploys the generated `public/` directory to GitHub Pages, while the connected Vercel project can build and serve the same output.
 
 The web interface filters the channel list to streams marked as browser-playable by the checker. A MAG/STB environment uses the device playback integration instead. Therefore, a dedicated IPTV player such as VLC may show more playable channels than a normal browser.
@@ -203,7 +203,8 @@ The blocklist is applied when channels are loaded for the build. Commit the chan
 │   └── lib.ts               # channel loading, normalization, M3U helpers
 ├── web/
 │   ├── app.html             # player and main TV interface
-│   ├── home.js              # home-screen layout and weather panel
+│   ├── home.js              # MAG-style look: home screen, lists, weather, channel banner
+│   ├── font-*.woff2         # PT Sans fonts (licence in font-license.txt)
 │   ├── home.sh              # copy home-screen assets into public/
 │   ├── logo.png             # project logo
 │   └── logo.svg             # fallback logo
