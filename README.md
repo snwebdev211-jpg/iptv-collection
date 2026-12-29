@@ -101,7 +101,7 @@ It runs:
 
 The workflow installs dependencies, runs tests, imports source data, checks streams, builds the site, runs `web/home.sh`, and deploys the generated `public/` directory to GitHub Pages. Vercel builds use the same current `web/home.sh` asset step.
 
-Check [GitHub Actions](https://github.com/snwebdev211-jpg/iptv-collection/actions) for the latest build status and logs. The stream-checking step can take several minutes.
+Check [GitHub Actions](https://github.com/snwebdev211-jpg/iptv-collection/actions) for the latest build status and logs. The stream-checking step takes about 25 minutes on GitHub, because it checks 30 streams at a time there (`CONCURRENCY`). Checking more at once makes working streams time out. If under 40% of streams pass, the build stops and the site keeps its previous version.
 
 ## Run locally
 

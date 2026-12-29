@@ -1,24 +1,18 @@
 name: Temporary stream check diagnosis
-on: { push: { branches: [claude/beautiful-faraday-3himy5], paths: ['diag/**'] } }
+on: { push: { branches: [claude/beautiful-faraday-3himy5], paths: ['.github/workflows/diag.yml'] } }
 permissions: { contents: read }
 jobs:
-  diag:
+  full:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: current, conc: 150, opts: '' }
-          - { name: low, conc: 30, opts: '' }
-          - { name: slow-family, conc: 150, opts: '--network-family-autoselection-attempt-timeout=5000' }
-          - { name: ipv4, conc: 150, opts: '--no-network-family-autoselection --dns-result-order=ipv4first' }
-          - { name: https-only, conc: 150, opts: '', https: '1' }
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { conc: [30, 50] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: npm test
       - run: npm run import
-      - run: npx tsx diag/diag.ts
-        env: { NAME: '${{ matrix.name }}', CONCURRENCY: '${{ matrix.conc }}', NODE_OPTIONS: '${{ matrix.opts }}', HTTPS_ONLY: '${{ matrix.https }}' }
+      - run: time npm run check
+        env: { CONCURRENCY: '${{ matrix.conc }}' }
+      - run: npm run build
