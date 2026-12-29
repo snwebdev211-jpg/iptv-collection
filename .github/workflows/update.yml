@@ -16,7 +16,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run import
+      # More than about 30 at once makes HTTPS streams time out on GitHub's machines
       - run: npm run check
+        env: { CONCURRENCY: 30 }
       - run: npm run build
       - run: sh web/home.sh
       - uses: actions/upload-pages-artifact@v3

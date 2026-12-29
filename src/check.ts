@@ -2,7 +2,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { Channel, loadChannels, readJson, Result, Status } from './lib.js';
 
-export async function probe(c: Channel, timeout = 8_000): Promise<{ result: Result; web: boolean }> {
+type Probe = { result: Result; web: boolean; timedOut?: boolean };
+
+export async function probe(c: Channel, timeout = 8_000): Promise<Probe> {
   const headers: Record<string, string> = { Origin: 'https://iptv-collection.vercel.app' };
   if (c.referrer) headers.Referer = c.referrer;
   if (c.userAgent) headers['User-Agent'] = c.userAgent;
@@ -31,9 +33,34 @@ export async function probe(c: Channel, timeout = 8_000): Promise<{ result: Resu
       return { result: 'online', web: web && depth > 0 };
     }
     return dead;
-  } catch {
-    return dead;
+  } catch (e) {
+    return { ...dead, timedOut: (e as Error).name === 'TimeoutError' };
   }
+}
+
+/** Probes every channel, then gives those that timed out a second, gentler try. */
+export async function checkAll(channels: Channel[], concurrency: number, run: (c: Channel, timeout?: number) => Promise<Probe> = probe) {
+  const results = new Map<string, Probe>();
+  const pass = async (list: Channel[], workers: number, timeout?: number) => {
+    let next = 0;
+    await Promise.all(Array.from({ length: workers }, async () => {
+      while (next < list.length) {
+        const c = list[next++];
+        results.set(c.url, await run(c, timeout));
+      }
+    }));
+  };
+  await pass(channels, concurrency);
+  const slow = channels.filter((c) => results.get(c.url)!.timedOut);
+  console.log(`Retrying ${slow.length} streams that timed out`);
+  await pass(slow, Math.min(concurrency, 30), 12_000);
+  return results;
+}
+
+/** A healthy check finds about three in four streams online. Far fewer means the check failed, not the channels. */
+export function assertHealthy(online: number, total: number, min = 0.4) {
+  if (total >= 100 && online / total < min)
+    throw new Error(`Only ${online} of ${total} streams passed. The check itself has probably failed, so nothing will be published. Try a lower CONCURRENCY.`);
 }
 
 async function main() {
@@ -41,18 +68,14 @@ async function main() {
   const old = await readJson<Status>('data/status.json', {});
   const status: Status = {};
   const count: Record<Result, number> = { online: 0, restricted: 0, offline: 0 };
-  let next = 0;
-  await Promise.all(Array.from({ length: Number(process.env.CONCURRENCY) || 150 }, async () => {
-    while (next < channels.length) {
-      const c = channels[next++];
-      const { result, web } = await probe(c);
-      count[result]++;
-      status[c.url] = { result, web, checked: new Date().toISOString(), fails: result === 'offline' ? (old[c.url]?.fails ?? 0) + 1 : 0 };
-    }
-  }));
+  for (const [url, { result, web }] of await checkAll(channels, Number(process.env.CONCURRENCY) || 150)) {
+    count[result]++;
+    status[url] = { result, web, checked: new Date().toISOString(), fails: result === 'offline' ? (old[url]?.fails ?? 0) + 1 : 0 };
+  }
+  console.log(`Checked ${channels.length}:`, count);
+  assertHealthy(count.online, channels.length);
   await mkdir('data', { recursive: true });
   await writeFile('data/status.json', JSON.stringify(status, null, 1));
-  console.log(`Checked ${channels.length}:`, count);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) { await main(); process.exit(0); }
